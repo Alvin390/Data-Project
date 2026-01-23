@@ -109,8 +109,8 @@ const OverviewTab = ({ responses, totalCount, analysisResults }) => {
       {/* Main Timeline Chart */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h3 className="text-lg font-bold text-gray-800 mb-4">Response Growth Over Time</h3>
-        <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="h-64 w-full min-h-[256px]">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
             <LineChart data={timelineData}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="date" tick={{fontSize: 12}} />
@@ -129,8 +129,8 @@ const OverviewTab = ({ responses, totalCount, analysisResults }) => {
         {/* Gender Split */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <h3 className="text-lg font-bold text-gray-800 mb-4">Gender Distribution</h3>
-          <div className="h-64 flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-64 flex items-center justify-center min-h-[256px]">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
               <PieChart>
                 <Pie
                   data={genderData}
@@ -155,8 +155,8 @@ const OverviewTab = ({ responses, totalCount, analysisResults }) => {
         {/* Age Distribution */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <h3 className="text-lg font-bold text-gray-800 mb-4">Age Demographics</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-64 min-h-[256px]">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
               <BarChart data={ageData} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                 <XAxis type="number" />
@@ -171,8 +171,8 @@ const OverviewTab = ({ responses, totalCount, analysisResults }) => {
         {/* Location Split */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <h3 className="text-lg font-bold text-gray-800 mb-4">Geographic Distribution</h3>
-          <div className="h-64">
-             <ResponsiveContainer width="100%" height="100%">
+          <div className="h-64 min-h-[256px]">
+             <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
               <BarChart data={locationData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="name" />

@@ -36,10 +36,16 @@ const CorrelationMatrix = ({ responses, questions }) => {
         <span className="text-red-500 font-bold ml-2">Red = Negative Correlation</span>
       </p>
       
-      <div className="h-[400px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-            <XAxis type="category" dataKey="x" interval={0} tick={{ fontSize: 10 }} />
+      <div className="h-[450px] w-full min-h-[450px]">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+          <ScatterChart margin={{ top: 20, right: 30, bottom: 60, left: 20 }}>
+            <XAxis 
+              type="category" 
+              dataKey="x" 
+              interval={0} 
+              tick={{ fontSize: 10, angle: -45, textAnchor: 'end' }} 
+              height={60}
+            />
             <YAxis type="category" dataKey="y" interval={0} tick={{ fontSize: 10 }} />
             <ZAxis type="number" dataKey="r" range={[100, 500]} />
             <RechartsTooltip 
