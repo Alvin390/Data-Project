@@ -1,17 +1,16 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-// Access API key from environment variables
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+let genAI;
 
 const MODELS = {
-  FAST: "gemini-2.0-flash-exp",    // For prompts 1-3
-  PRO: "gemini-2.0-pro-exp"        // For prompt 4 (deeper reasoning)
+  FAST: "gemini-2.0-flash-exp",    
+  PRO: "gemini-2.0-pro-exp"        
 };
 
 const SAFETY_SETTINGS = [
   {
     category: "HARM_CATEGORY_HARASSMENT",
-    threshold: "BLOCK_NONE"  // Research context
+    threshold: "BLOCK_NONE"  
   },
   {
     category: "HARM_CATEGORY_HATE_SPEECH",
@@ -35,6 +34,15 @@ const SAFETY_SETTINGS = [
  * @returns {Promise<object>} - { success, text, tokensUsed, elapsedMs }
  */
 async function callGemini(prompt, modelType = "FAST", maxRetries = 3) {
+  // Lazy initialization of Gemini client
+  if (!genAI) {
+    if (!process.env.GEMINI_API_KEY) {
+      console.error("Missing GEMINI_API_KEY environment variable");
+      return { success: false, error: "Missing API Key" };
+    }
+    genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  }
+
   const modelName = MODELS[modelType] || MODELS.FAST;
   const model = genAI.getGenerativeModel({
     model: modelName,
@@ -74,12 +82,10 @@ async function callGemini(prompt, modelType = "FAST", maxRetries = 3) {
       
       const elapsed = Date.now() - startTime;
       
-      // Don't retry if it's a permanent error (like invalid API key)
       if (error.message.includes("API key not valid") || error.message.includes("403")) {
         return { success: false, error: error.message, elapsedMs: elapsed };
       }
 
-      // Exponential backoff: 1s, 2s, 4s...
       if (i < maxRetries) {
         const delay = Math.pow(2, i) * 1000;
         await new Promise(resolve => setTimeout(resolve, delay));
