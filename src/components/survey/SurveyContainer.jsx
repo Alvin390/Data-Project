@@ -66,10 +66,10 @@ const SurveyContainer = () => {
 
       console.log("[Survey] Data payload ready:", completeData);
 
-      // Race the saveResponse against a 10-second timeout (optimized for user expectation)
+      // Race the saveResponse against a 15-second timeout (optimized for user expectation)
       await Promise.race([
         saveResponse(completeData),
-        timeout(10000) // 10 seconds
+        timeout(15000) // 15 seconds
       ]);
       
       console.log("[Survey] Submission confirmed by server. Transitioning...");
