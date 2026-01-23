@@ -1,10 +1,65 @@
 const functions = require("firebase-functions");
 const admin = require("firebase-admin");
+const cors = require("cors")({ origin: true });
 const { aggregateResponses } = require("./dataAggregator");
 const { callGemini } = require("./geminiService");
 
 admin.initializeApp();
 const db = admin.firestore();
+
+/**
+ * Resilient HTTPS endpoint for survey submissions.
+ * Optimized for speed (< 1s) by bypassing client-side streaming.
+ */
+exports.submitSurvey = functions.https.onRequest((req, res) => {
+  return cors(req, res, async () => {
+    const startTime = Date.now();
+    console.log("[submitSurvey] Request received:", {
+      method: req.method,
+      ip: req.ip
+    });
+
+    if (req.method !== "POST") {
+      console.warn("[submitSurvey] Invalid method:", req.method);
+      return res.status(405).json({ error: "Method not allowed" });
+    }
+
+    try {
+      const data = req.body;
+      
+      // Basic validation
+      if (!data || !data.gender || !data.age_range) {
+        console.error("[submitSurvey] Validation failed - missing fields:", data);
+        return res.status(400).json({ error: "Invalid survey data" });
+      }
+
+      console.log("[submitSurvey] Payload validated. Writing to Firestore...");
+
+      // Write to Firestore using Admin SDK (bypasses rules, high speed)
+      const docRef = await db.collection("responses").add({
+        ...data,
+        timestamp: admin.firestore.FieldValue.serverTimestamp(),
+        server_received_at: new Date().toISOString()
+      });
+
+      const duration = Date.now() - startTime;
+      console.log(`[submitSurvey] Success! ID: ${docRef.id} (${duration}ms)`);
+
+      return res.status(200).json({
+        success: true,
+        id: docRef.id,
+        duration_ms: duration
+      });
+
+    } catch (error) {
+      console.error("[submitSurvey] Internal Error:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+        message: error.message
+      });
+    }
+  });
+});
 
 exports.dailyAnalysis = functions.pubsub.schedule('0 3 * * *') // 3 AM Daily
   .timeZone('Africa/Nairobi')
