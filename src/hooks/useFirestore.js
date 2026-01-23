@@ -14,13 +14,13 @@ const useFirestore = (collectionName, options = {}) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    console.log(`[Firestore] Setting up listener for: ${collectionName}`);
     setLoading(true);
+    
     try {
       const collectionRef = collection(db, collectionName);
       
-      // Default order by timestamp desc if available, or just fetch
       let q = query(collectionRef);
-      
       if (options.orderByField) {
         q = query(collectionRef, orderBy(options.orderByField, options.orderDirection || 'desc'));
       }
@@ -29,21 +29,32 @@ const useFirestore = (collectionName, options = {}) => {
         const documents = snapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data(),
-          // Convert Firestore timestamps to JS Date objects if needed
           timestamp: doc.data().timestamp?.toDate ? doc.data().timestamp.toDate() : doc.data().timestamp
         }));
         
+        console.log(`[Firestore] Received update for ${collectionName}: ${documents.length} items`);
         setData(documents);
         setLoading(false);
       }, (err) => {
-        console.error(`Error fetching ${collectionName}:`, err);
+        console.error(`[Firestore Error] Fetching ${collectionName} failed:`, {
+          code: err.code,
+          message: err.message
+        });
+        
+        if (err.code === 'permission-denied') {
+          console.error(`[Firestore Hint] Read access denied for ${collectionName}. Check your Security Rules.`);
+        }
+
         setError(err.message);
         setLoading(false);
       });
 
-      return () => unsubscribe();
+      return () => {
+        console.log(`[Firestore] Unsubscribing from ${collectionName}`);
+        unsubscribe();
+      };
     } catch (err) {
-      console.error("Firestore setup error:", err);
+      console.error("[Firestore] Hook initialization error:", err);
       setError(err.message);
       setLoading(false);
     }

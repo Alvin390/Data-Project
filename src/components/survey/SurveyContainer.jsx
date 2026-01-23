@@ -46,8 +46,14 @@ const SurveyContainer = () => {
   };
 
   const handleSubmit = async (finalPageData) => {
+    console.log("[Survey] Starting submission process...");
     setLoading(true);
     setError(null);
+
+    // Timeout helper: rejects after specified milliseconds
+    const timeout = (ms) => new Promise((_, reject) => 
+      setTimeout(() => reject(new Error(`Submission timed out after ${ms/1000}s`)), ms)
+    );
 
     try {
       const completeData = {
@@ -58,18 +64,36 @@ const SurveyContainer = () => {
         client_timestamp: new Date().toISOString(),
       };
 
-      await saveResponse(completeData);
+      console.log("[Survey] Data payload ready:", completeData);
+
+      // Race the saveResponse against a 10-second timeout (optimized for user expectation)
+      await Promise.race([
+        saveResponse(completeData),
+        timeout(10000) // 10 seconds
+      ]);
       
-      // Clear session storage
+      console.log("[Survey] Submission confirmed by server. Transitioning...");
+      
+      // Navigate immediately for a snappy feel
+      navigate('/thank-you', { replace: true });
+      
+      // Cleanup in background
       sessionStorage.removeItem('survey_session_id');
-      localStorage.removeItem('survey_consent'); // Reset consent for next time/privacy
-      
-      navigate('/thank-you');
+      localStorage.removeItem('survey_consent'); 
     } catch (err) {
-      console.error("Submission error:", err);
-      setError("Failed to submit survey. Please try again.");
+      console.error("[Survey] Submission process failed:", err.message);
+      
+      let userMessage = "Failed to submit survey. Please try again.";
+      if (err.message.includes("timed out")) {
+        userMessage = "The request timed out. This might be due to a poor connection or server issues.";
+      } else if (err.message.includes("invalid or missing")) {
+        userMessage = "System Error: Database configuration is incorrect.";
+      }
+
+      setError(userMessage);
     } finally {
       setLoading(false);
+      console.log("[Survey] Submission process ended.");
     }
   };
 
